@@ -1,6 +1,5 @@
-from sqlalchemy import Column, Integer, String, Float, ForeignKey
+from sqlalchemy import Column, Integer, String
 from src.models import session, Base
-
 
 class Clientes(Base):
     __tablename__ = "clientes"
@@ -11,7 +10,7 @@ class Clientes(Base):
     telefono = Column(String(20), nullable=False)
     email = Column(String(200))
 
-    def __init__(self,documento_identidad,nombre_completo,direccion,telefono,email):
+    def __init__(self, documento_identidad, nombre_completo, direccion, telefono, email):
         self.documento_identidad = documento_identidad
         self.nombre_completo = nombre_completo
         self.direccion = direccion
@@ -19,18 +18,18 @@ class Clientes(Base):
         self.email = email
 
     def crear_cliente(cliente):
-        cliente = session.add(cliente)
+        session.add(cliente)
         session.commit()
         return cliente
     
     def traer_clientes():
-        clientes =  session.query(Clientes).all()
-        return clientes
+        return session.query(Clientes).all()
     
     def as_dict(self):
         return {c.name: getattr(self, c.name) for c in self.__table__.columns}
     
     def obtener_cliente_por_documento_identidad(documento_identidad):
         cliente = session.query(Clientes).filter(Clientes.documento_identidad == documento_identidad).first()
-        print(cliente)
-        return cliente.as_dict()
+        if cliente:
+            return cliente
+        return None
